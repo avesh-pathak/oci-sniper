@@ -22,7 +22,11 @@ concurrency:
 jobs:
   snipe:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # GitHub cron is best-effort and is throttled hard on quiet repos (it can
+    # fire only a few times a day). Each run therefore stays alive for hours
+    # (RUN_MINUTES var, default 340) so coverage stays near-continuous even
+    # when the scheduler skips slots. GitHub-hosted jobs max out at 6h.
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
