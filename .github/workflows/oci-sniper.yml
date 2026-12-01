@@ -7,8 +7,8 @@ name: OCI A1 Sniper
 
 on:
   schedule:
-    # Every 15 min. GitHub cron is best-effort and can start a few minutes late.
-    - cron: "*/15 * * * *"
+    # Every 20 min. GitHub cron is best-effort and can start a few minutes late.
+    - cron: "*/20 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,11 +22,9 @@ concurrency:
 jobs:
   snipe:
     runs-on: ubuntu-latest
-    # GitHub cron is best-effort and is throttled hard on quiet repos (it can
-    # fire only a few times a day). Each run therefore stays alive for hours
-    # (RUN_MINUTES var, default 340) so coverage stays near-continuous even
-    # when the scheduler skips slots. GitHub-hosted jobs max out at 6h.
-    timeout-minutes: 350
+    # One run retries for RUN_MINUTES (18), which fits inside the 20-min cron
+    # slot. The budget below only stops a hung run from burning the slot.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
